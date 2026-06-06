@@ -2,7 +2,9 @@ package com.example.inventario_institucional.controller;
 
 import com.example.inventario_institucional.dto.request.ActivoTecnologicoRequestDTO;
 import com.example.inventario_institucional.dto.response.ActivoTecnologicoResponseDTO;
+import com.example.inventario_institucional.dto.response.ReporteResponseDTO;
 import com.example.inventario_institucional.service.ActivoTecnologicoService;
+import com.example.inventario_institucional.service.ReporteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,6 +21,7 @@ import java.math.BigDecimal;
 public class ActivoTecnologicoController {
 
     private final ActivoTecnologicoService activoService;
+    private final ReporteService reporteService;
 
     // Endpoint para el registro de nuevos activos
     @PostMapping
@@ -53,4 +56,27 @@ public class ActivoTecnologicoController {
 
         return ResponseEntity.ok(resultados);
     }
+
+    @GetMapping("/reporte")
+    public ResponseEntity<ReporteResponseDTO> descargarReporteZip(
+            @RequestParam(required = false) String numeroSerie,
+            @RequestParam(required = false) String marcaModelo,
+            @RequestParam(required = false) Long idCategoria,
+            @RequestParam(required = false) String estado,
+            @RequestParam(required = false) BigDecimal costoMin,
+            @RequestParam(required = false) BigDecimal costoMax) {
+
+        // Utilizamos Pageable.unpaged() para extraer todos los registros que coincidan con los filtros, sin límite de página
+        Page<ActivoTecnologicoResponseDTO> resultados = activoService.buscarActivos(
+                numeroSerie, marcaModelo, idCategoria, estado, costoMin, costoMax, Pageable.unpaged());
+
+        // NOTA: Por ahora simulamos al usuario solicitante.
+        // En la siguiente fase, extraeremos este dato automáticamente del Token JWT de Spring Security.
+        String usuarioSolicitante = "usuario_audit";
+
+        ReporteResponseDTO response = reporteService.generarReporteZipBase64(resultados.getContent(), usuarioSolicitante);
+
+        return ResponseEntity.ok(response);
+    }
+
 }

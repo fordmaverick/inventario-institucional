@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  oracle-db:
+    image: gvenzl/oracle-xe:21-slim-faststart
+    container_name: oracle-inventario-db
+    environment:
+      - ORACLE_PASSWORD=SysPassword123#
+      - APP_USER=inventario_admin
+      - APP_PASSWORD=AdminPassword123#
+    ports:
+      - "1521:1521"
+    volumes:
+      - ./init-db:/container-entrypoint-initdb.d
+    networks:
+      - inventario-network
+
+networks:
+  inventario-network:
+    driver: bridge

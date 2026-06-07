@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.Base64;
 
 @RestController
 @RequestMapping("/api/v1/activos")
@@ -40,7 +41,13 @@ public class ActivoTecnologicoController {
         return ResponseEntity.ok(response);
     }
 
-    // Endpoint para consultas y búsqueda dinámica con paginación
+    @GetMapping("/{id}")
+    public ResponseEntity<ActivoTecnologicoResponseDTO> obtenerPorId(@PathVariable String id) {
+        // Llama al servicio para buscar el activo por su ID (UUID)
+        ActivoTecnologicoResponseDTO activo = activoService.obtenerPorId(id);
+        return ResponseEntity.ok(activo);
+    }
+    // Endpoint para consultas y búsqueda dinámica con paginación y ordenamiento.
     @GetMapping
     public ResponseEntity<Page<ActivoTecnologicoResponseDTO>> buscarActivos(
             @RequestParam(required = false) String numeroSerie,
@@ -49,8 +56,22 @@ public class ActivoTecnologicoController {
             @RequestParam(required = false) String estado,
             @RequestParam(required = false) BigDecimal costoMin,
             @RequestParam(required = false) BigDecimal costoMax,
-            Pageable pageable) {
+            // Configuración por defecto si el frontend no envía nada
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "folioInventario") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
 
+        // 1. Construir el ordenamiento dinámico
+        org.springframework.data.domain.Sort sort = sortDir.equalsIgnoreCase("desc")
+                ? org.springframework.data.domain.Sort.by(sortBy).descending()
+                : org.springframework.data.domain.Sort.by(sortBy).ascending();
+
+        // 2. Crear el objeto Pageable con paginación y ordenamiento combinados
+        org.springframework.data.domain.Pageable pageable =
+                org.springframework.data.domain.PageRequest.of(page, size, sort);
+
+        // 3. Invocar al servicio pasando el objeto estructurado
         Page<ActivoTecnologicoResponseDTO> resultados = activoService.buscarActivos(
                 numeroSerie, marcaModelo, idCategoria, estado, costoMin, costoMax, pageable);
 
@@ -64,16 +85,19 @@ public class ActivoTecnologicoController {
             @RequestParam(required = false) Long idCategoria,
             @RequestParam(required = false) String estado,
             @RequestParam(required = false) BigDecimal costoMin,
-            @RequestParam(required = false) BigDecimal costoMax) {
+            @RequestParam(required = false) BigDecimal costoMax,
+            java.security.Principal principal) { // <-- INYECTAMOS EL PRINCIPAL DE SPRING SECURITY
 
-        // Utilizamos Pageable.unpaged() para extraer todos los registros que coincidan con los filtros, sin límite de página
+        // 1. Extraemos todos los registros que coincidan con los filtros dinámicos (Sin paginar)
         Page<ActivoTecnologicoResponseDTO> resultados = activoService.buscarActivos(
                 numeroSerie, marcaModelo, idCategoria, estado, costoMin, costoMax, Pageable.unpaged());
 
-        // NOTA: Por ahora simulamos al usuario solicitante.
-        // En la siguiente fase, extraeremos este dato automáticamente del Token JWT de Spring Security.
-        String usuarioSolicitante = "usuario_audit";
+        // 2. EXTRAÍMOS EL USUARIO REAL DEL TOKEN:
+        // Si por alguna razón el contexto de seguridad está vacío en desarrollo,
+        // usamos "SISTEMA_AUDIT" como respaldo para que nunca truene.
+        String usuarioSolicitante = (principal != null) ? principal.getName() : "SISTEMA_AUDIT";
 
+        // 3. Generamos el DTO con el ZIP en Base64
         ReporteResponseDTO response = reporteService.generarReporteZipBase64(resultados.getContent(), usuarioSolicitante);
 
         return ResponseEntity.ok(response);

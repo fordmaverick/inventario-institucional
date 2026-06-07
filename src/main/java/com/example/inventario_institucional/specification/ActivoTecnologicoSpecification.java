@@ -30,7 +30,8 @@ public class ActivoTecnologicoSpecification {
                 predicates.add(criteriaBuilder.equal(root.get("categoria").get("idCategoria"), idCategoria));
             }
 
-            if (estado != null && !estado.isEmpty()) {
+            // BLINDAJE: Evita filtrar por la etiqueta por defecto del combobox del Frontend
+            if (estado != null && !estado.isEmpty() && !estado.contains("--")) {
                 predicates.add(criteriaBuilder.equal(root.get("estado"), estado));
             }
 

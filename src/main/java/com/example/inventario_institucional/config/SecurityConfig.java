@@ -35,6 +35,7 @@ public class SecurityConfig {
                 // 3. Reglas de autorización
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/api/v1/categorias/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/activos/reporte").hasRole("ADMIN")
                         .requestMatchers("/api/v1/activos/**").hasAnyRole("ADMIN", "USER")
                         .anyRequest().authenticated()

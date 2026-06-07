@@ -8,6 +8,8 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,7 +19,7 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // 1. Datos inválidos (Ej. falla una validación @NotNull en el DTO)
+    // 1. Datos inválidos
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex) {
         List<String> errors = ex.getBindingResult().getFieldErrors()
@@ -26,32 +28,33 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, "Datos inválidos: " + String.join(", ", errors));
     }
 
-    // 2. Registros inexistentes (Ej. buscar un UUID que no está en la BD)
+    // 2. Registros inexistentes
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(EntityNotFoundException ex) {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
-    // 3. Reglas de Negocio (Ej. Transición de estado no permitida)
+    // 3. Reglas de Negocio
     @ExceptionHandler(BusinessRuleException.class)
     public ResponseEntity<ErrorResponse> handleBusinessRule(BusinessRuleException ex) {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
     }
 
-    // 4. Violaciones de integridad y persistencia (Ej. Número de serie duplicado)
+    // 4. Violaciones de integridad
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex) {
-        return buildResponse(HttpStatus.CONFLICT, "Violación de integridad de datos. Verifique que los valores únicos (ej. Número de Serie) no estén duplicados.");
+        return buildResponse(HttpStatus.CONFLICT, "Violación de integridad de datos. Verifique valores únicos.");
     }
 
-    // 5. Errores internos del servidor (Cualquier otra excepción no controlada)
+    // 5. Errores internos del servidor (AQUÍ ESTÁ EL CAMBIO)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleAllExceptions(Exception ex) {
-        // En un entorno real, aquí se usaría un Logger (ej. log.error("TraceID: ...", ex))
+        // --- ESTA LÍNEA IMPRIMIRÁ EL ERROR REAL EN LA CONSOLA DE INTELLIJ ---
+        ex.printStackTrace();
+
         return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor. Por favor, contacte a soporte.");
     }
 
-    // Método utilitario para construir la respuesta estándar
     private ResponseEntity<ErrorResponse> buildResponse(HttpStatus status, String message) {
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())

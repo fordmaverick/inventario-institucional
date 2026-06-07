@@ -75,13 +75,21 @@ public class ReporteService {
             int rowNum = 1;
             for (ActivoTecnologicoResponseDTO activo : activos) {
                 Row row = sheet.createRow(rowNum++);
-                row.createCell(0).setCellValue(activo.getFolioInventario());
-                row.createCell(1).setCellValue(activo.getNumeroSerie());
-                row.createCell(2).setCellValue(activo.getMarcaModelo());
-                row.createCell(3).setCellValue(activo.getNombreCategoria());
-                row.createCell(4).setCellValue(activo.getEstado());
-                row.createCell(5).setCellValue(activo.getCostoAdquisicion().doubleValue());
-                row.createCell(6).setCellValue(activo.getFechaIngreso().toString());
+
+                // Usamos validaciones ternarias para evitar NullPointerException
+                row.createCell(0).setCellValue(activo.getFolioInventario() != null ? activo.getFolioInventario() : "N/A");
+                row.createCell(1).setCellValue(activo.getNumeroSerie() != null ? activo.getNumeroSerie() : "N/A");
+                row.createCell(2).setCellValue(activo.getMarcaModelo() != null ? activo.getMarcaModelo() : "N/A");
+                row.createCell(3).setCellValue(activo.getNombreCategoria() != null ? activo.getNombreCategoria() : "N/A");
+                row.createCell(4).setCellValue(activo.getEstado() != null ? activo.getEstado() : "N/A");
+
+                // Manejo seguro del costo (evitar NullPointerException y formatear como número)
+                double costo = (activo.getCostoAdquisicion() != null) ? activo.getCostoAdquisicion().doubleValue() : 0.0;
+                row.createCell(5).setCellValue(costo);
+
+                // Manejo seguro de la fecha (la causa más probable del error en línea 82)
+                String fecha = (activo.getFechaIngreso() != null) ? activo.getFechaIngreso().toString() : "Sin fecha";
+                row.createCell(6).setCellValue(fecha);
             }
 
             workbook.write(baosExcel);

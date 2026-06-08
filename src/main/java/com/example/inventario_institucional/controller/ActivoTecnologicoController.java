@@ -5,6 +5,9 @@ import com.example.inventario_institucional.dto.response.ActivoTecnologicoRespon
 import com.example.inventario_institucional.dto.response.ReporteResponseDTO;
 import com.example.inventario_institucional.service.ActivoTecnologicoService;
 import com.example.inventario_institucional.service.ReporteService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -12,13 +15,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.math.BigDecimal;
-import java.util.Base64;
 
 @RestController
 @RequestMapping("/api/v1/activos")
 @RequiredArgsConstructor
+@Tag(name = "Activos Tecnológicos", description = "Endpoints para la gestión de activos fijos, auditoría y reportes institucionales")
 public class ActivoTecnologicoController {
 
     private final ActivoTecnologicoService activoService;
@@ -26,6 +28,7 @@ public class ActivoTecnologicoController {
 
     // Endpoint para el registro de nuevos activos
     @PostMapping
+    @Operation(summary = "Registrar nuevo activo", description = "Crea un registro de activo fijo, generando automáticamente su folio institucional.")
     public ResponseEntity<ActivoTecnologicoResponseDTO> registrarActivo(
             @Valid @RequestBody ActivoTecnologicoRequestDTO dto) {
         ActivoTecnologicoResponseDTO response = activoService.registrarActivo(dto);
@@ -34,6 +37,7 @@ public class ActivoTecnologicoController {
 
     // Endpoint para la actualización de activos existentes
     @PutMapping("/{id}")
+    @Operation(summary = "Actualizar activo", description = "Actualiza un activo existente. Valida reglas de estado (Baja) y unicidad de serie.")
     public ResponseEntity<ActivoTecnologicoResponseDTO> actualizarActivo(
             @PathVariable String id,
             @Valid @RequestBody ActivoTecnologicoRequestDTO dto) {
@@ -42,6 +46,7 @@ public class ActivoTecnologicoController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Descargar reporte ZIP", description = "Genera un archivo comprimido de los activos filtrados, auditado por el usuario actual.")
     public ResponseEntity<ActivoTecnologicoResponseDTO> obtenerPorId(@PathVariable String id) {
         // Llama al servicio para buscar el activo por su ID (UUID)
         ActivoTecnologicoResponseDTO activo = activoService.obtenerPorId(id);

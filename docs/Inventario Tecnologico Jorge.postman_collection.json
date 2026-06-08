@@ -1,0 +1,58 @@
+{
+  "info": {
+    "_postman_id": "dea0cc14-b849-48ff-a790-fd1e1f807adc",
+    "name": "Inventario Tecnologico Jorge",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "36404280"
+  },
+  "item": [
+    {
+      "name": "1.- Genera token de usuario login",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "4.- CONSULTA DINAMICA Y PAGINACION",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "3.- REGISTRO NUEVO ACTIVO",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "6.- GENERAR ZIP",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "2.- LISTADO CATEGORIAS",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "5.- ACTUALIZACION ACTIVO",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    }
+  ]
+}

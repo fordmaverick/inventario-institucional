@@ -34,12 +34,25 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 // 3. Reglas de autorización
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**").permitAll()
-                        .requestMatchers("/api/v1/categorias/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/activos/reporte").hasRole("ADMIN")
-                        .requestMatchers("/api/v1/activos/**").hasAnyRole("ADMIN", "USER")
-                        .anyRequest().authenticated()
-                )
+                // 1. Permitir acceso TOTAL a la documentación (Swagger + Webjars)
+                .requestMatchers(
+                        "/v3/api-docs/**",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html",
+                        "/webjars/**"
+                ).permitAll()
+
+                // 2. Rutas públicas de autenticación y catálogos
+                .requestMatchers("/api/v1/auth/**").permitAll()
+                .requestMatchers("/api/v1/categorias/**").permitAll()
+
+                // 3. Rutas protegidas (El orden importa: lo más específico primero)
+                .requestMatchers(HttpMethod.GET, "/api/v1/activos/reporte").hasRole("ADMIN")
+                .requestMatchers("/api/v1/activos/**").hasAnyRole("ADMIN", "USER")
+
+                // 4. Todo lo demás requiere autenticación
+                .anyRequest().authenticated()
+        )
                 // 4. Política de sesiones STATELESS
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)

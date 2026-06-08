@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    # URL de conexi�n al contenedor Docker de Oracle XE
+    url: jdbc:oracle:thin:@//localhost:1521/inventariodb # Usuario por defecto de Oracle (o el que hayas puesto en tu docker-compose)
+    username: admin_inventario
+    # Contrase�a por defecto (c�mbiala si usaste otra en tu docker-compose)
+    password: oracle
+    driver-class-name: oracle.jdbc.OracleDriver
+
+  jpa:
+    database-platform: org.hibernate.dialect.OracleDialect
+    hibernate:
+      # 'update' permite que Spring valide tus tablas.
+      # Si ya las creaste con tu script SQL, no las sobreescribir�.
+      ddl-auto: update
+    # Esto imprimir� las consultas SQL en la consola para que veas qu� ocurre por debajo
+    show-sql: true
+
+# Puerto donde correr� nuestro Backend
+server:
+  port: 8080

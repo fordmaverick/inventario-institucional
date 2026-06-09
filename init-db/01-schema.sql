@@ -1,58 +1,82 @@
 -- ==============================================================================
--- Creación de Tablas: Módulo de Inventario de Activos Tecnológicos
+-- SCRIPT DE INICIALIZACIÓN - BASE DE DATOS INVENTARIO INSTITUCIONAL (ORACLE)
 -- ==============================================================================
 
--- 0. Limpieza: Eliminar objetos existentes para asegurar una instalación limpia
-BEGIN
-EXECUTE IMMEDIATE 'DROP TABLE activos_tecnologicos CASCADE CONSTRAINTS';
-EXECUTE IMMEDIATE 'DROP TABLE categorias CASCADE CONSTRAINTS';
-EXCEPTION WHEN OTHERS THEN NULL;
-END;
-/
+-- 1. CREACIÓN DE LA TABLA DE USUARIOS (Con soporte para Spring Security)
+CREATE TABLE usuarios (
+                          id_usuario NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                          username VARCHAR2(50) UNIQUE NOT NULL,
+                          password_hash VARCHAR2(255) NOT NULL,
+                          rol VARCHAR2(50) NOT NULL
+);
 
--- 1. Catálogo Maestro: Categorías
+-- 2. CREACIÓN DE LA TABLA DE CATEGORÍAS
 CREATE TABLE categorias (
                             id_categoria NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                             nombre_categoria VARCHAR2(100) NOT NULL,
-                            codigo_prefijo VARCHAR2(3) NOT NULL UNIQUE,
-                            creado_por VARCHAR2(50) DEFAULT 'SYSTEM',
-                            fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                            codigo_prefijo VARCHAR2(10) NOT NULL UNIQUE,
+                            creado_por VARCHAR2(50),
+                            fecha_creacion TIMESTAMP DEFAULT SYSTIMESTAMP,
+                            modificado_por VARCHAR2(50),
+                            fecha_modificacion TIMESTAMP
 );
 
--- Inserción de Categorías
-INSERT INTO categorias (nombre_categoria, codigo_prefijo) VALUES ('Equipo de Cómputo', 'CMP');
-INSERT INTO categorias (nombre_categoria, codigo_prefijo) VALUES ('Telecomunicaciones', 'TEL');
-INSERT INTO categorias (nombre_categoria, codigo_prefijo) VALUES ('Impresión', 'IMP');
-INSERT INTO categorias (nombre_categoria, codigo_prefijo) VALUES ('Dispositivos Móviles', 'MOV');
-INSERT INTO categorias (nombre_categoria, codigo_prefijo) VALUES ('Servidores', 'SRV');
-
--- 2. Tabla Transaccional: Activos Tecnológicos
+-- 3. CREACIÓN DE LA TABLA DE ACTIVOS TECNOLÓGICOS (Con llaves foráneas y auditoría)
 CREATE TABLE activos_tecnologicos (
-                                      identificador_tecnico VARCHAR2(36) PRIMARY KEY, -- UUID Formato Java
-                                      folio_inventario VARCHAR2(20) NOT NULL UNIQUE,
-                                      numero_serie VARCHAR2(100) NOT NULL UNIQUE,
-                                      marca_modelo VARCHAR2(200) NOT NULL,
-                                      estado VARCHAR2(30) NOT NULL,
-                                      costo_adquisicion NUMBER(15, 2) NOT NULL,
-                                      fecha_ingreso TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                                      identificador_tecnico VARCHAR2(36) PRIMARY KEY, -- Usado para el UUID de Java
                                       id_categoria NUMBER NOT NULL,
-                                      creado_por VARCHAR2(50) DEFAULT 'SYSTEM',
-                                      fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                                      CONSTRAINT fk_activo_categoria FOREIGN KEY (id_categoria) REFERENCES categorias(id_categoria),
-                                      CONSTRAINT chk_costo_positivo CHECK (costo_adquisicion >= 0),
-                                      CONSTRAINT chk_estado_valido CHECK (estado IN ('Disponible', 'Asignado', 'En Mantenimiento', 'Baja'))
+                                      folio_inventario VARCHAR2(50) UNIQUE NOT NULL,
+                                      marca_modelo VARCHAR2(150) NOT NULL,
+                                      numero_serie VARCHAR2(100) UNIQUE NOT NULL,
+                                      costo_adquisicion NUMBER(15,2),
+                                      estado VARCHAR2(20) NOT NULL,
+                                      fecha_ingreso TIMESTAMP DEFAULT SYSTIMESTAMP,
+                                      creado_por VARCHAR2(50),
+                                      fecha_creacion TIMESTAMP DEFAULT SYSTIMESTAMP,
+                                      modificado_por VARCHAR2(50),
+                                      fecha_modificacion TIMESTAMP,
+                                      CONSTRAINT fk_activo_categoria FOREIGN KEY (id_categoria) REFERENCES categorias(id_categoria)
 );
 
--- 3. Inserción de 10 Datos de Prueba (Simulando UUIDs de Java)
-INSERT INTO activos_tecnologicos VALUES ('550e8400-e29b-41d4-a716-446655440001', 'CMP-2026-001', 'SN-DELL-998877', 'Dell Latitude 5440', 'Disponible', 18500.00, CURRENT_TIMESTAMP, 1, 'SYSTEM', CURRENT_TIMESTAMP);
-INSERT INTO activos_tecnologicos VALUES ('550e8400-e29b-41d4-a716-446655440002', 'CMP-2026-002', 'SN-HP-112233', 'HP ProBook 450 G10', 'Asignado', 16200.50, CURRENT_TIMESTAMP, 1, 'SYSTEM', CURRENT_TIMESTAMP);
-INSERT INTO activos_tecnologicos VALUES ('550e8400-e29b-41d4-a716-446655440003', 'TEL-2026-001', 'SN-CISCO-887766', 'Switch Catalyst 24P', 'En Mantenimiento', 45000.00, CURRENT_TIMESTAMP, 2, 'SYSTEM', CURRENT_TIMESTAMP);
-INSERT INTO activos_tecnologicos VALUES ('550e8400-e29b-41d4-a716-446655440004', 'IMP-2026-001', 'SN-CANON-554433', 'Canon ImageRunner', 'Disponible', 12000.00, CURRENT_TIMESTAMP, 3, 'SYSTEM', CURRENT_TIMESTAMP);
-INSERT INTO activos_tecnologicos VALUES ('550e8400-e29b-41d4-a716-446655440005', 'MOV-2026-001', 'SN-APPLE-123456', 'iPhone 15 Pro', 'Asignado', 22000.00, CURRENT_TIMESTAMP, 4, 'SYSTEM', CURRENT_TIMESTAMP);
-INSERT INTO activos_tecnologicos VALUES ('550e8400-e29b-41d4-a716-446655440006', 'SRV-2026-001', 'SN-IBM-999000', 'Servidor Blade PowerEdge', 'Disponible', 150000.00, CURRENT_TIMESTAMP, 5, 'SYSTEM', CURRENT_TIMESTAMP);
-INSERT INTO activos_tecnologicos VALUES ('550e8400-e29b-41d4-a716-446655440007', 'CMP-2026-003', 'SN-LENOVO-445566', 'Lenovo ThinkPad X1', 'Baja', 28000.00, CURRENT_TIMESTAMP, 1, 'SYSTEM', CURRENT_TIMESTAMP);
-INSERT INTO activos_tecnologicos VALUES ('550e8400-e29b-41d4-a716-446655440008', 'TEL-2026-002', 'SN-AVAYA-778899', 'Teléfono IP 9608', 'Disponible', 3500.00, CURRENT_TIMESTAMP, 2, 'SYSTEM', CURRENT_TIMESTAMP);
-INSERT INTO activos_tecnologicos VALUES ('550e8400-e29b-41d4-a716-446655440009', 'IMP-2026-002', 'SN-EPSON-009988', 'Epson EcoTank L5290', 'En Mantenimiento', 6500.00, CURRENT_TIMESTAMP, 3, 'SYSTEM', CURRENT_TIMESTAMP);
-INSERT INTO activos_tecnologicos VALUES ('550e8400-e29b-41d4-a716-446655440010', 'MOV-2026-002', 'SN-SAMS-112244', 'Samsung Galaxy Tab S9', 'Asignado', 14000.00, CURRENT_TIMESTAMP, 4, 'SYSTEM', CURRENT_TIMESTAMP);
+-- ==============================================================================
+-- INSERCIÓN DE DATOS INICIALES (SEED DATA)
+-- ==============================================================================
 
+-- Usuario Administrador Institucional
+-- Username: admin
+-- Password: Admin123! (Hash BCrypt compatible con Spring Security)
+INSERT INTO usuarios (username, password_hash, rol)
+VALUES ('admin', '$2a$10$xeaN7ae8bOFCC6TfRl5Ny.15WBvpyg3p8pLjeq.L0wAdRpq6f4TKW', 'ADMIN');
+
+-- Categorías por defecto para el IMSS
+INSERT INTO categorias (nombre_categoria, codigo_prefijo, creado_por)
+VALUES ('Equipos de Cómputo', 'COMP', 'admin');
+
+INSERT INTO categorias (nombre_categoria, codigo_prefijo, creado_por)
+VALUES ('Impresoras y Escáneres', 'IMP', 'admin');
+
+INSERT INTO categorias (nombre_categoria, codigo_prefijo, creado_por)
+VALUES ('Equipo Médico-Tecnológico', 'MED', 'admin');
+
+INSERT INTO categorias (nombre_categoria, codigo_prefijo, creado_por)
+VALUES ('Infraestructura de Red', 'RED', 'admin');
+
+-- Activos Tecnológicos de Prueba (Con UUIDs generados)
+INSERT INTO activos_tecnologicos (
+    identificador_tecnico, id_categoria, folio_inventario, marca_modelo,
+    numero_serie, costo_adquisicion, estado, creado_por
+) VALUES (
+             '550e8400-e29b-41d4-a716-446655440000', 1, 'COMP-00001', 'Dell Optiplex 7090',
+             'SN-DELL-MX-001', 18500.50, 'ACTIVO', 'admin'
+         );
+
+INSERT INTO activos_tecnologicos (
+    identificador_tecnico, id_categoria, folio_inventario, marca_modelo,
+    numero_serie, costo_adquisicion, estado, creado_por
+) VALUES (
+             '550e8400-e29b-41d4-a716-446655440001', 2, 'IMP-00001', 'HP LaserJet Pro M404',
+             'SN-HP-MX-882', 5200.00, 'ACTIVO', 'admin'
+         );
+
+-- Confirmar la transacción para que persista en el contenedor Docker
 COMMIT;

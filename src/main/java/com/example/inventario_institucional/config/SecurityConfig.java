@@ -64,8 +64,8 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // Permitir origen del Frontend (Vite)
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        // Permitir orígenes del Frontend (React/Vite y Angular)
+        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:4200"));
         // Permitir métodos necesarios
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         // Permitir todos los encabezados (importante para Authorization)

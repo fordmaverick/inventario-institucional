@@ -44,7 +44,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // 3. Extraer el token (quitando la palabra "Bearer ")
         jwt = authHeader.substring(7);
-        username = jwtService.extractUsername(jwt); // Usamos el servicio que creaste antes
+        username = jwtService.extractUsername(jwt); // Usamos el servicio
 
         // 4. Si hay un usuario y aún no está autenticado en el contexto actual
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {

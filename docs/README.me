@@ -1,0 +1,62 @@
+📦 Sistema de Control de Inventario Institucional - Activos Fijos
+Este sistema es una solución integral para el registro, actualización, auditoría y control de activos tecnológicos, desarrollado bajo estándares institucionales.
+
+🏛️ Arquitectura del Sistema
+Backend: Java 17/21 con Spring Boot 3.
+
+Frontend: React con Vite.
+
+Base de Datos: Oracle Database (23c / XE).
+
+🚀 Instalación y Despliegue
+1. Base de Datos
+Ejecute el script /resources/db/script_inventario.sql en su instancia de Oracle. Este creará las tablas y los datos maestros.
+
+Markdown
+## 🐳 Despliegue de Base de Datos con Docker
+Si no desea instalar Oracle manualmente, puede levantar la instancia oficial utilizando Docker:
+
+1. Asegúrese de tener Docker Desktop instalado.
+2. En la raíz del proyecto, ejecute:
+   ```bash
+   docker-compose up -d
+Espere unos minutos a que la imagen se descargue y la base de datos inicie.
+
+Conéctese a la base de datos usando:
+
+Host: localhost
+
+Puerto: 1521
+
+Usuario: admin
+
+Password: admin123
+
+2. Backend
+Configure application.properties con sus credenciales:
+
+Properties
+spring.datasource.url=jdbc:oracle:thin:@localhost:1521:FREE
+spring.datasource.username=USUARIO
+spring.datasource.password=PASSWORD
+Para ejecutar:
+
+Bash
+./mvnw spring-boot:run
+🛠️ Documentación de API (Swagger / OpenAPI 3)
+El sistema incluye documentación interactiva automatizada. Una vez que la aplicación esté corriendo, puede acceder a ella para probar los endpoints:
+
+URL de Swagger UI: http://localhost:8080/swagger-ui.html
+
+Especificación OpenAPI (JSON): http://localhost:8080/v3/api-docs
+
+Desde la interfaz de Swagger, puede probar los métodos POST, PUT y GET directamente, visualizar los esquemas de los DTOs y verificar los códigos de respuesta.
+
+📝 Pruebas y Colecciones
+Postman: Importe el archivo Inventario_Institucional.postman_collection.json para tener acceso a los endpoints configurados.
+
+Unit Testing: Ejecute las pruebas unitarias para validar las reglas de negocio críticas:
+
+Bash
+./mvnw test
+FIN
